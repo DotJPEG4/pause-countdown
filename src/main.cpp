@@ -24,9 +24,7 @@ class $modify(ResumeCountdownPauseLayer, PauseLayer) {
             return;
         }
 
-        CCObject* obj = nullptr;
-        CCARRAY_FOREACH(children, obj) {
-            auto* child = typeinfo_cast<CCNode*>(obj);
+        for (auto* child : CCArrayExt<CCNode*>(children)) {
             if (!child || child == keepVisible) {
                 continue;
             }
@@ -73,18 +71,17 @@ class $modify(ResumeCountdownPauseLayer, PauseLayer) {
         char buf[32];
         std::snprintf(buf, sizeof(buf), "%.1f", m_fields->m_remaining);
 
-        if (!m_fields->m_label) {
-            auto label = CCLabelBMFont::create(buf, "goldFont.fnt");
-            label->setScale(1.15f);
-            label->setPosition({winSize.width / 2.f, winSize.height / 2.f});
-            label->setID("resume-countdown-label"_spr);
-            this->addChild(label, 100);
-            m_fields->m_label = label;
-        } else {
-            m_fields->m_label->setFntFile("goldFont.fnt");
-            m_fields->m_label->setString(buf);
-            m_fields->m_label->setVisible(true);
+        if (m_fields->m_label) {
+            m_fields->m_label->removeFromParent();
+            m_fields->m_label = nullptr;
         }
+
+        auto label = CCLabelBMFont::create(buf, "goldFont.fnt");
+        label->setScale(1.15f);
+        label->setPosition({winSize.width / 2.f, winSize.height / 2.f});
+        label->setID("resume-countdown-label"_spr);
+        this->addChild(label, 100);
+        m_fields->m_label = label;
 
         hideOtherChildren(m_fields->m_label);
         this->schedule(schedule_selector(ResumeCountdownPauseLayer::tickResumeCountdown));
